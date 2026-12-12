@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Lector Markdown Gestual</title>
+  
+  <!-- Preconnect para Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Cormorant+Garamond:wght@400;700&family=Merriweather:wght@400;700&family=Literata:wght@400;700&family=JetBrains+Mono:wght@400;500&family=Fira+Code:wght@400;500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  
+  <!-- Prism.js para syntax highlighting -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  
+  <style>
+    /* Variables CSS */
+    :root {
+      /* Tipografías distintivas */
+      --font-serif-titles: 'Playfair Display', 'Cormorant Garamond', serif;
+      --font-serif-body: 'Merriweather', 'Literata', serif;
+      --font-mono-code: 'JetBrains Mono', 'Fira Code', monospace;
+      --font-sans-emphasis: 'Inter', sans-serif;
+      
+      /* Colores base */
+      --bg-color: #ffffff;
+      --text-color: #1a1a1a;
+      --card-bg: #f9f9f9;
+      --border-color: #e0e0e0;
+      --accent-color: #8b5cf6;
+      --accent-text: #ffffff;
+      --subtitle-color: #666666;
+      
+      /* Gradientes de encabezados */
+      --h1-gradient-start: #d4af37; /* Oro */
+      --h1-gradient-end: #b8860b;
+      --h2-gradient-start: #1e3a8a; /* Azul oscuro */
+      --h2-gradient-end: #0f172a;
+      --h3-gradient-start: #059669; /* Verde */
+      --h3-gradient-end: #047857;
+      
+      /* Ritmo vertical */
+      --vertical-rhythm: 2rem;
+      --line-height-body: 1.8;
+      --letter-spacing-body: -0.01em;
+      --max-content-width: 65ch;
+      
+      /* Colores de énfasis */
+      --bold-color: #dc2626;
+      --italic-color: #059669;
+    }
+
+    body.dark-mode {
+      --bg-color: #0a0a0a;
+      --text-color: #e5e5e5;
+      --card-bg: #1c1c1c;
+      --border-color: #2a2a2a;
+      --subtitle-color: #a0a0a0;
+      
+      /* Gradientes más brillantes */
+      --h1-gradient-start: #ffd700;
+      --h1-gradient-end: #ffed4e;
+      --h2-gradient-start: #60a5fa;
+      --h2-gradient-end: #3b82f6;
+      --h3-gradient-start: #34d399;
+      --h3-gradient-end: #10b981;
+      
+      --bold-color: #f87171;
+      --italic-color: #34d399;
+    }
+
+    body.theme-academic {
+      --bg-color: #f7f2e7; /* Pergamino */
+      --text-color: #3c2f2f;
+      --card-bg: #f9f5eb;
+      --accent-color: #8c5e3c; /* Marrón */
+      --subtitle-color: #6b5b4d;
+      
+      --h1-gradient-start: #8c5e3c;
+      --h1-gradient-end: #5d3a1a;
+      --h2-gradient-start: #6b4423;
+      --h2-gradient-end: #3c2415;
+      --h3-gradient-start: #7a5c42;
+      --h3-gradient-end: #554029;
+      
+      --font-serif-titles: 'Cormorant Garamond', serif;
+      --font-serif-body: 'Literata', serif;
+    }
+
+    body.theme-academic.dark-mode {
+      --bg-color: #2c2416;
+      --text-color: #e8dcc0;
+      --card-bg: #3a2f1f;
+      --border-color: #4a3d28;
+    }
+
+    body.theme-modern {
+      --font-serif-titles: 'Inter', sans-serif;
+      --font-serif-body: 'Inter', sans-serif;
+      --line-height-body: 1.7;
+      --letter-spacing-body: -0.02em;
+      
+      /* Gradientes en escala de grises */
+      --h1-gradient-start: #000000;
+      --h1-gradient-end: #4a4a4a;
+      --h2-gradient-start: #1a1a1a;
+      --h2-gradient-end: #666666;
+      --h3-gradient-start: #2a2a2a;
+      --h3-gradient-end: #7a7a7a;
+    }
+
+    /* Reset y estilos base */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-serif-body);
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      line-height: var(--line-height-body);
+      letter-spacing: var(--letter-spacing-body);
+      overflow: hidden;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Pantallas */
+    .screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: none;
+      overflow: hidden;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    /* Pantalla de entrada */
+    .entry-container {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+
+    .entry-title {
+      font-family: var(--font-serif-titles);
+      font-size: clamp(2rem, 5vw, 3rem);
+      margin-bottom: 2rem;
+      text-align: center;
+      background: linear-gradient(135deg, var(--h1-gradient-start), var(--h1-gradient-end));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .entry-input-group {
+      width: 100%;
+      max-width: 500px;
+      margin-bottom: 1.5rem;
+    }
+
+    .entry-input {
+      width: 100%;
+      padding: 1rem;
+      font-size: 1rem;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--card-bg);
+      color: var(--text-color);
+      transition: border-color 0.3s ease;
+    }
+
+    .entry-input:focus {
+      outline: none;
+      border-color: var(--accent-color);
+    }
+
+    .entry-btn {
+      padding: 1rem 2rem;
+      font-size: 1rem;
+      background: var(--accent-color);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+    }
+
+    .entry-btn:hover {
+      opacity: 0.8;
+    }
+
+    /* Pantalla del estante */
+    .bookshelf-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .bookshelf-title {
+      font-family: var(--font-serif-titles);
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    .bookshelf-controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .control-btn {
+      padding: 0.5rem 1rem;
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .control-btn:hover {
+      background: var(--accent-color);
+      color: var(--accent-text);
+    }
+
+    .bookshelf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1.5rem;
+      padding: 1.5rem;
+      height: calc(100vh - 100px);
+      overflow-y: auto;
+    }
+
+    @media (max-width: 768px) {
+      .bookshelf-grid {
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      }
+    }
+
+    .book-card {
+      position: relative;
+      aspect-ratio: 2/3;
+      background: var(--card-bg);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .book-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .book-cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .book-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 1rem;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+      color: white;
+    }
+
+    .book-title {
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .book-stats {
+      font-size: 0.7rem;
+      font-family: var(--font-mono-code);
+      opacity: 0.8;
+    }
+
+    .book-progress {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .book-progress-bar {
+      height: 100%;
+      background: var(--accent-color);
+      transition: width 0.3s ease;
+    }
+
+    .book-actions {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      display: flex;
+      gap: 0.25rem;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .book-card:hover .book-actions {
+      opacity: 1;
+    }
+
+    .book-action-btn {
+      padding: 0.25rem 0.5rem;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      cursor: pointer;
+    }
+
+    /* Pantalla de lectura */
+    .reading-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 101;
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 15px;
+      background: transparent;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .reading-header.fade {
+      opacity: 0.15;
+    }
+
+    .header-left,
+    .header-center,
+    .header-right {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .header-btn {
+      background: rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(8px);
+      border: none;
+      font-size: 1rem;
+      padding: 0.4rem;
+      border-radius: 50%;
+      width: 32px;
+      height: 32px;
+      opacity: 0.5;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: all 0.2s;
+      pointer-events: auto;
+    }
+
+    .header-btn:hover {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+
+    .header-indicator {
+      font-family: var(--font-mono-code);
+      font-size: 0.7rem;
+      background: rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(8px);
+      padding: 0.3rem 0.6rem;
+      border-radius: 12px;
+      opacity: 0.5;
+      pointer-events: auto;
+    }
+
+    .text-container {
+      height: 100%;
+      width: 100vw;
+      padding-top: 60px;
+      padding-bottom: 50vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .text-content {
+      max-width: var(--max-content-width);
+      margin: 0 auto;
+      padding: 0 2rem;
+      font-size: 18px;
+    }
+
+    /* Estilos de Markdown renderizado */
+    .text-content h1,
+    .text-content h2,
+    .text-content h3 {
+      margin-top: var(--vertical-rhythm);
+      margin-bottom: calc(var(--vertical-rhythm) / 2);
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--start), var(--end));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .text-content h1 {
+      font-family: var(--font-serif-titles);
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      --start: var(--h1-gradient-start);
+      --end: var(--h1-gradient-end);
+    }
+
+    .text-content h2 {
+      font-family: var(--font-serif-titles);
+      font-size: clamp(1.75rem, 4vw, 2.75rem);
+      --start: var(--h2-gradient-start);
+      --end: var(--h2-gradient-end);
+    }
+
+    .text-content h3 {
+      font-family: var(--font-serif-titles);
+      font-size: clamp(1.5rem, 3vw, 2.25rem);
+      --start: var(--h3-gradient-start);
+      --end: var(--h3-gradient-end);
+    }
+
+    .text-content p {
+      text-align: justify;
+      hyphens: auto;
+      margin-bottom: 1.5rem;
+    }
+
+    .text-content strong {
+      color: var(--bold-color);
+      font-weight: 600;
+    }
+
+    .text-content em {
+      color: var(--italic-color);
+      font-style: italic;
+    }
+
+    .text-content a {
+      color: var(--accent-color);
+      text-decoration: none;
+      border-bottom: 1px solid var(--accent-color);
+      transition: opacity 0.3s ease;
+    }
+
+    .text-content a:hover {
+      opacity: 0.7;
+    }
+
+    /* Bloques de código */
+    .code-block-container {
+      margin: 1.5rem 0;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #2d2d2d;
+    }
+
+    .code-block-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 1rem;
+      background: #1e1e1e;
+      color: #cccccc;
+      font-size: 0.8rem;
+      font-family: var(--font-mono-code);
+    }
+
+    .copy-code-btn {
+      background: none;
+      border: 1px solid #666;
+      color: #ccc;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.7rem;
+      transition: all 0.3s ease;
+    }
+
+    .copy-code-btn:hover {
+      background: #666;
+      color: white;
+    }
+
+    .text-content pre {
+      margin: 0;
+      padding: 1rem;
+      overflow-x: auto;
+      font-family: var(--font-mono-code);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    .text-content code {
+      font-family: var(--font-mono-code);
+      font-size: 0.9em;
+      background: rgba(0, 0, 0, 0.1);
+      padding: 0.1em 0.3em;
+      border-radius: 3px;
+    }
+
+    /* Extensiones personalizadas */
+    .sidenote {
+      float: right;
+      width: 20%;
+      margin-right: -25%;
+      margin-left: 1rem;
+      margin-bottom: 1rem;
+      padding: 0.5rem;
+      font-size: 0.85rem;
+      border-left: 3px solid var(--accent-color);
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .text-content mark {
+      background: #fef08a;
+      padding: 0.1em 0.2em;
+      border-radius: 2px;
+    }
+
+    .admonition {
+      margin: 1.5rem 0;
+      padding: 1rem;
+      border-left: 4px solid;
+      border-radius: 4px;
+    }
+
+    .admonition-info {
+      border-color: #3b82f6;
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .admonition-warning {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .admonition-danger {
+      border-color: #ef4444;
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    /* Barra de progreso vertical */
+    .progress-bar {
+      position: fixed;
+      right: 0;
+      top: 0;
+      width: 6px;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.1);
+      z-index: 100;
+    }
+
+    .progress-fill {
+      width: 100%;
+      background: var(--accent-color);
+      transition: height 0.3s ease;
+    }
+
+    /* Panel de TOC */
+    #toc-panel {
+      position: fixed;
+      left: -350px;
+      top: 60px;
+      width: 320px;
+      max-height: calc(100vh - 80px);
+      z-index: 102;
+      background: var(--card-bg);
+      border-radius: 0 12px 12px 0;
+      overflow-y: auto;
+      padding: 20px;
+      transition: left 0.3s ease;
+      border: 1px solid var(--border-color);
+    }
+
+    #toc-panel.active {
+      left: 0;
+    }
+
+    .toc-item {
+      padding: 0.5rem 0;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .toc-item:hover {
+      color: var(--accent-color);
+    }
+
+    .toc-h1 {
+      font-weight: 700;
+      margin-left: 0;
+    }
+
+    .toc-h2 {
+      margin-left: 20px;
+    }
+
+    .toc-h3 {
+      margin-left: 40px;
+      font-size: 0.85rem;
+    }
+
+    #toc-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(5px);
+      z-index: 101;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    #toc-overlay.active {
+      display: block;
+      opacity: 1;
+    }
+
+    /* Panel de Pomodoro */
+    #pomodoro-panel {
+      position: fixed;
+      right: -250px;
+      top: 60px;
+      width: 220px;
+      z-index: 102;
+      background: var(--card-bg);
+      border-radius: 12px 0 0 12px;
+      padding: 20px;
+      transition: right 0.3s ease;
+      border: 1px solid var(--border-color);
+    }
+
+    #pomodoro-panel.active {
+      right: 0;
+    }
+
+    .pomodoro-display {
+      font-family: var(--font-mono-code);
+      font-size: 2rem;
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .pomodoro-controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .pomodoro-btn {
+      flex: 1;
+      padding: 0.5rem;
+      background: var(--accent-color);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* Modales */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 12px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-input-group {
+      margin-bottom: 1rem;
+    }
+
+    .modal-label {
+      display: block;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      background: var(--bg-color);
+      color: var(--text-color);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 1rem;
+      justify-content: flex-end;
+      margin-top: 1.5rem;
+    }
+
+    .modal-btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-btn-primary {
+      background: var(--accent-color);
+      color: var(--accent-text);
+    }
+
+    .modal-btn-secondary {
+      background: var(--border-color);
+      color: var(--text-color);
+    }
+
+    .modal-btn:hover {
+      opacity: 0.8;
+    }
+
+    .cover-preview {
+      max-width: 200px;
+      max-height: 300px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 0.5rem;
+    }
+
+    /* Resumen de lectura */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 1rem;
+      margin: 2rem 0;
+    }
+
+    .summary-label {
+      font-size: 0.75rem;
+      color: var(--subtitle-color);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .summary-value {
+      font-size: 1.3rem;
+      font-family: var(--font-mono-code);
+      color: var(--accent-color);
+      font-weight: 700;
+    }
+
+    @media (max-width: 500px) {
+      .summary-stats {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+      }
+      
+      .summary-value {
+        font-size: 1.8rem;
+      }
+    }
+
+    /* Modo pantalla completa */
+    html:fullscreen .reading-header,
+    html:-webkit-full-screen .reading-header,
+    html:-moz-full-screen .reading-header,
+    html:-ms-fullscreen .reading-header {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+
+    html:fullscreen .text-container,
+    html:-webkit-full-screen .text-container,
+    html:-moz-full-screen .text-container,
+    html:-ms-fullscreen .text-container {
+      padding-top: 20px;
+    }
+
+    html:fullscreen .progress-bar,
+    html:-webkit-full-screen .progress-bar,
+    html:-moz-full-screen .progress-bar,
+    html:-ms-fullscreen .progress-bar {
+      width: 10px;
+      z-index: 200;
+    }
+
+    html:fullscreen #toc-panel,
+    html:fullscreen #toc-overlay,
+    html:fullscreen #pomodoro-panel {
+      display: none !important;
+    }
+  </style>
+<base target="_blank">
+</head>
+<body>
+  <!-- Pantalla de entrada -->
+  <div id="entry-screen" class="screen">
+    <div class="entry-container">
+      <h1 class="entry-title">📚 Lector Markdown Gestual</h1>
+      <div class="entry-input-group">
+        <input type="url" id="book-url" class="entry-input" placeholder="URL del archivo Markdown (.md o .txt)" />
+      </div>
+      <button id="save-book-btn" class="entry-btn">Guardar Libro</button>
+      <button id="go-to-shelf-btn" class="entry-btn" style="margin-top: 1rem; background: var(--border-color); color: var(--text-color);">Ver Mi Biblioteca</button>
+    </div>
+  </div>
+
+  <!-- Pantalla del estante -->
+  <div id="bookshelf-screen" class="screen">
+    <div class="bookshelf-header">
+      <h1 class="bookshelf-title">📚 Mi Biblioteca</h1>
+      <div class="bookshelf-controls">
+        <button id="dark-mode-toggle" class="control-btn">🌓</button>
+        <button id="theme-cycle" class="control-btn">🎨</button>
+        <button id="add-book-btn" class="control-btn">➕</button>
+      </div>
+    </div>
+    <div id="bookshelf-grid" class="bookshelf-grid"></div>
+  </div>
+
+  <!-- Pantalla de lectura -->
+  <div id="reading-screen" class="screen">
+    <div class="reading-header" id="reading-header">
+      <div class="header-left">
+        <button id="back-btn" class="header-btn">←</button>
+        <button id="toc-btn" class="header-btn">☰</button>
+      </div>
+      <div class="header-center">
+        <span id="speed-indicator" class="header-indicator">⚡50</span>
+        <span id="timer-display" class="header-indicator">00:00</span>
+      </div>
+      <div class="header-right">
+        <button id="pomodoro-btn" class="header-btn">⏱</button>
+        <span id="progress-display" class="header-indicator">0%</span>
+      </div>
+    </div>
+    
+    <div class="progress-bar">
+      <div id="progress-fill" class="progress-fill" style="height: 0%"></div>
+    </div>
+    
+    <div id="text-container" class="text-container">
+      <div id="text-content" class="text-content"></div>
+    </div>
+  </div>
+
+  <!-- Panel de TOC -->
+  <div id="toc-panel">
+    <h3 style="margin-bottom: 1rem;">Índice</h3>
+    <div id="toc-content"></div>
+  </div>
+  <div id="toc-overlay"></div>
+
+  <!-- Panel de Pomodoro -->
+  <div id="pomodoro-panel">
+    <div id="pomodoro-display" class="pomodoro-display">25:00</div>
+    <div class="pomodoro-controls">
+      <button id="pomodoro-start" class="pomodoro-btn">▶️</button>
+      <button id="pomodoro-reset" class="pomodoro-btn">🔄</button>
+    </div>
+  </div>
+
+  <!-- Modal de guardar libro -->
+  <div id="save-book-modal" class="modal">
+    <div class="modal-content">
+      <h2 class="modal-header">Guardar Nuevo Libro</h2>
+      <div class="modal-input-group">
+        <label class="modal-label">Título del libro</label>
+        <input type="text" id="book-title-input" class="modal-input" placeholder="Título personalizado" />
+      </div>
+      <div class="modal-input-group">
+        <label class="modal-label">URL de la portada (opcional)</label>
+        <input type="url" id="book-cover-input" class="modal-input" placeholder="https://ejemplo.com/portada.jpg" />
+        <img id="cover-preview" class="cover-preview" style="display: none;" />
+      </div>
+      <div class="modal-actions">
+        <button id="cancel-save-btn" class="modal-btn modal-btn-secondary">Cancelar</button>
+        <button id="confirm-save-btn" class="modal-btn modal-btn-primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de editar libro -->
+  <div id="edit-book-modal" class="modal">
+    <div class="modal-content">
+      <h2 class="modal-header">Editar Libro</h2>
+      <div class="modal-input-group">
+        <label class="modal-label">Título del libro</label>
+        <input type="text" id="edit-book-title" class="modal-input" />
+      </div>
+      <div class="modal-input-group">
+        <label class="modal-label">URL de la portada</label>
+        <input type="url" id="edit-book-cover" class="modal-input" />
+        <img id="edit-cover-preview" class="cover-preview" style="display: none;" />
+      </div>
+      <div class="modal-actions">
+        <button id="cancel-edit-btn" class="modal-btn modal-btn-secondary">Cancelar</button>
+        <button id="confirm-edit-btn" class="modal-btn modal-btn-primary">Guardar Cambios</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de resumen de lectura -->
+  <div id="reading-summary-modal" class="modal">
+    <div class="modal-content">
+      <h2 class="modal-header">Resumen de Lectura</h2>
+      <div class="summary-stats">
+        <div class="summary-stat">
+          <div class="summary-label">Esta Sesión</div>
+          <div class="summary-value" id="summary-session-time">00:00</div>
+        </div>
+        <div class="summary-stat">
+          <div class="summary-label">Tiempo Total</div>
+          <div class="summary-value" id="summary-total-time">00:00</div>
+        </div>
+        <div class="summary-stat">
+          <div class="summary-label">Progreso</div>
+          <div class="summary-value" id="summary-progress">0%</div>
+        </div>
+      </div>
+      <div id="summary-estimated-container" style="display: none;">
+        <div class="summary-label">Tiempo estimado restante</div>
+        <div class="summary-value" id="summary-estimated-time">--</div>
+      </div>
+      <div class="modal-actions">
+        <button id="close-summary-btn" class="modal-btn modal-btn-primary">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/11.1.1/marked.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.0.8/purify.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-css.min.js"></script>
+
+  <script>
+    // Configuración de marked.js
+    marked.use({
+      gfm: true,
+      breaks: true,
+      extensions: [
+        {
+          name: 'sidenote',
+          level: 'inline',
+          start(src) { return src.indexOf('(s)'); },
+          tokenizer(src) {
+            const rule = /^\(s\)\s*([\s\S]+?)\s*\(s\)/;
+            const match = rule.exec(src);
+            if (match) {
+              return {
+                type: 'sidenote',
+                raw: match[0],
+                text: match[1].trim()
+              };
+            }
+          },
+          renderer(token) {
+            return `<span class="sidenote">${token.text}</span>`;
+          }
+        },
+        {
+          name: 'highlight',
+          level: 'inline',
+          start(src) { return src.indexOf('=='); },
+          tokenizer(src) {
+            const rule = /^==([^=]+)==/;
+            const match = rule.exec(src);
+            if (match) {
+              return {
+                type: 'highlight',
+                raw: match[0],
+                text: match[1]
+              };
+            }
+          },
+          renderer(token) {
+            return `<mark>${token.text}</mark>`;
+          }
+        },
+        {
+          name: 'admonition',
+          level: 'block',
+          start(src) { return src.match(/^!\[(info|warning|danger)\]/m)?.index; },
+          tokenizer(src) {
+            const rule = /^!\[(info|warning|danger)\]\s*\n([\s\S]+?)(?:\n\n|\n*$)/;
+            const match = rule.exec(src);
+            if (match) {
+              return {
+                type: 'admonition',
+                raw: match[0],
+                kind: match[1],
+                text: match[2].trim()
+              };
+            }
+          },
+          renderer(token) {
+            const icons = { info: 'ℹ️', warning: '⚠️', danger: '🚫' };
+            return `<div class="admonition admonition-${token.kind}">${icons[token.kind]} ${token.text}</div>`;
+          }
+        }
+      ]
+    });
+
+    // Variables globales
+    const STORAGE_KEY = 'bookshelf_v4.5';
+    let books = [];
+    let currentBookId = null;
+    let currentBookData = null;
+    let currentFontSize = 18;
+    
+    // Variables de autoscroll
+    let scrollTargetPosition = 0;
+    let currentScrollPosition = 0;
+    let scrollSpeed = 50;
+    let isReading = false;
+    let isPaused = true;
+    let animationId = null;
+    let userScrolling = false;
+    let lastScrollTop = 0;
+    let userScrollTimeout = null;
+    
+    // Variables de cronómetro
+    let readingStartTime = null;
+    let totalReadingTime = 0;
+    let timerInterval = null;
+    let sessionStartProgress = 0;
+    let sessionTotalWords = 0;
+    
+    // Variables de gestos
+    let touchStartX, touchStartY, touchStartTime;
+    let initialGestureSpeed, initialGestureFontSize;
+    let gestureType = null;
+    let longPressTimeout = null;
+    let lastTapTime = 0;
+    let initialPinchDistance = 0;
+    
+    // Variables de pomodoro
+    let pomodoroMinutes = 25;
+    let pomodoroSeconds = 0;
+    let pomodoroInterval = null;
+    let pomodoroActive = false;
+    let pomodoroMode = 'work';
+    
+    // Elementos del DOM
+    const body = document.body;
+    const entryScreen = document.getElementById('entry-screen');
+    const bookshelfScreen = document.getElementById('bookshelf-screen');
+    const readingScreen = document.getElementById('reading-screen');
+    const readingHeader = document.getElementById('reading-header');
+    const textContainer = document.getElementById('text-container');
+    const textContent = document.getElementById('text-content');
+    const progressFill = document.getElementById('progress-fill');
+    const progressDisplay = document.getElementById('progress-display');
+    const speedIndicator = document.getElementById('speed-indicator');
+    const timerDisplay = document.getElementById('timer-display');
+    const bookshelfGrid = document.getElementById('bookshelf-grid');
+    
+    // Funciones de utilidad
+    function formatReadingTime(seconds) {
+      if (seconds < 60) {
+        return `${seconds}s`;
+      }
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) {
+        return `${minutes}m`;
+      }
+      const hours = Math.floor(minutes / 60);
+      const remainingMinutes = minutes % 60;
+      if (remainingMinutes === 0) {
+        return `${hours}h`;
+      }
+      return `${hours}h ${remainingMinutes}m`;
+    }
+
+    function countWords(html) {
+      const plainText = html.replace(/<[^>]*>/g, ' ');
+      return plainText.trim().split(/\s+/).filter(w => w.length > 0).length;
+    }
+
+    function calculateReadingSpeed(wordsRead, timeInSeconds) {
+      if (timeInSeconds === 0) return 0;
+      const minutes = timeInSeconds / 60;
+      return wordsRead / minutes;
+    }
+
+    function estimateTimeRemaining(totalWords, progressPercent, readingSpeed) {
+      if (readingSpeed === 0 || progressPercent >= 100) return 0;
+      const wordsRemaining = totalWords * ((100 - progressPercent) / 100);
+      const minutesRemaining = wordsRemaining / readingSpeed;
+      return Math.round(minutesRemaining * 60);
+    }
+
+    function getBookById(id) {
+      return books.find(book => book.id === id);
+    }
+
+    function saveBooks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    }
+
+    function loadBooks() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        books = JSON.parse(saved);
+        // Migración de campos faltantes
+        books.forEach(book => {
+          if (!book.progress) book.progress = 0;
+          if (!book.totalReadingTime) book.totalReadingTime = 0;
+          if (!book.totalWords) book.totalWords = 0;
+          if (!book.readingSpeed) book.readingSpeed = 0;
+          if (!book.estimatedTimeRemaining) book.estimatedTimeRemaining = 0;
+        });
+      }
+    }
+
+    function showScreen(screenName) {
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+      });
+      document.getElementById(`${screenName}-screen`).classList.add('active');
+    }
+
+    function renderBookshelf() {
+      bookshelfGrid.innerHTML = '';
+      books.forEach(book => {
+        const bookCard = document.createElement('div');
+        bookCard.className = 'book-card';
+        bookCard.innerHTML = `
+          <img class="book-cover" src="${book.coverUrl || 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDIwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjZjBmMGYwIi8+Cjx0ZXh0IHg9IjEwMCIgeT0iMTUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTk5IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiPkxpYnJvPC90ZXh0Pgo8L3N2Zz4K'}" alt="${book.title}" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjMwMCIgdmlld0JveD0iMCAwIDIwMCAzMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMzAwIiBmaWxsPSIjZjBmMGYwIi8+Cjx0ZXh0IHg9IjEwMCIgeT0iMTUwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjOTk5IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTQiPkxpYnJvPC90ZXh0Pgo8L3N2Zz4K'">
+          <div class="book-overlay">
+            <div class="book-title">${book.title}</div>
+            <div class="book-stats">⏱ ${formatReadingTime(book.totalReadingTime)} • ${formatReadingTime(book.estimatedTimeRemaining)} restantes</div>
+          </div>
+          <div class="book-progress">
+            <div class="book-progress-bar" style="width: ${book.progress}%"></div>
+          </div>
+          <div class="book-actions">
+            <button class="book-action-btn" onclick="editBook(${book.id})">✏️</button>
+            <button class="book-action-btn" onclick="deleteBook(${book.id})">🗑️</button>
+          </div>
+        `;
+        bookCard.addEventListener('click', (e) => {
+          if (!e.target.classList.contains('book-action-btn')) {
+            openBook(book.id);
+          }
+        });
+        bookshelfGrid.appendChild(bookCard);
+      });
+    }
+
+    function addBook(url, title, coverUrl) {
+      const book = {
+        id: Date.now(),
+        title: title || 'Libro sin título',
+        contentUrl: url,
+        coverUrl: coverUrl || '',
+        progress: 0,
+        totalReadingTime: 0,
+        totalWords: 0,
+        readingSpeed: 0,
+        estimatedTimeRemaining: 0
+      };
+      books.push(book);
+      saveBooks();
+      renderBookshelf();
+      return book;
+    }
+
+    function updateBook(id, updates) {
+      const book = getBookById(id);
+      if (book) {
+        Object.assign(book, updates);
+        saveBooks();
+        renderBookshelf();
+      }
+    }
+
+    function deleteBook(id) {
+      if (confirm('¿Eliminar este libro?')) {
+        books = books.filter(book => book.id !== id);
+        saveBooks();
+        renderBookshelf();
+      }
+    }
+
+    function editBook(id) {
+      const book = getBookById(id);
+      if (book) {
+        document.getElementById('edit-book-title').value = book.title;
+        document.getElementById('edit-book-cover').value = book.coverUrl;
+        document.getElementById('edit-cover-preview').src = book.coverUrl;
+        document.getElementById('edit-cover-preview').style.display = book.coverUrl ? 'block' : 'none';
+        document.getElementById('edit-book-modal').classList.add('active');
+        
+        document.getElementById('confirm-edit-btn').onclick = () => {
+          const newTitle = document.getElementById('edit-book-title').value;
+          const newCover = document.getElementById('edit-book-cover').value;
+          updateBook(id, { title: newTitle, coverUrl: newCover });
+          document.getElementById('edit-book-modal').classList.remove('active');
+        };
+      }
+    }
+
+    async function openBook(bookId) {
+      currentBookId = bookId;
+      currentBookData = getBookById(bookId);
+      
+      if (!currentBookData) return;
+      
+      showScreen('reading');
+      sessionStartProgress = currentBookData.progress;
+      totalReadingTime = 0;
+      readingStartTime = null;
+      
+      try {
+        const response = await fetch(currentBookData.contentUrl);
+        const markdownText = await response.text();
+        const rawHtml = marked.parse(markdownText);
+        const cleanHtml = DOMPurify.sanitize(rawHtml);
+        
+        // Procesar bloques de código
+        const processedHtml = cleanHtml.replace(
+          /<pre><code class="language-(\w+)">([\s\S]*?)<\/code><\/pre>/g,
+          (match, lang, code) => {
+            return `
+              <div class="code-block-container">
+                <div class="code-block-header">
+                  <span>${lang}</span>
+                  <button class="copy-code-btn" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(code)}')).then(() => { this.textContent = '✅ Copiado'; setTimeout(() => this.textContent = 'Copiar', 2000); })">Copiar</button>
+                </div>
+                <pre><code class="language-${lang}">${code}</code></pre>
+              </div>
+            `;
+          }
+        );
+        
+        textContent.innerHTML = processedHtml;
+        
+        // Contar palabras
+        sessionTotalWords = countWords(processedHtml);
+        currentBookData.totalWords = sessionTotalWords;
+        
+        // Aplicar Prism.js
+        Prism.highlightAllUnder(textContent);
+        
+        // Generar tabla de contenidos
+        generateTableOfContents();
+        
+        // Posicionar en el progreso guardado
+        setTimeout(() => {
+          const maxScroll = textContainer.scrollHeight - textContainer.clientHeight;
+          const savedPosition = (currentBookData.progress / 100) * maxScroll;
+          textContainer.scrollTop = savedPosition;
+          currentScrollPosition = savedPosition;
+          scrollTargetPosition = savedPosition;
+          updateProgress();
+        }, 100);
+        
+        // Iniciar autoscroll
+        isReading = true;
+        isPaused = true;
+        smoothAutoScroll();
+        
+      } catch (error) {
+        alert('Error al cargar el libro: ' + error.message);
+        showScreen('bookshelf');
+      }
+    }
+
+    function generateTableOfContents() {
+      const headings = textContent.querySelectorAll('h1, h2, h3');
+      const tocContent = document.getElementById('toc-content');
+      tocContent.innerHTML = '';
+      
+      headings.forEach((heading, index) => {
+        heading.id = `heading-${index}`;
+        
+        const tocItem = document.createElement('div');
+        tocItem.className = `toc-item toc-${heading.tagName.toLowerCase()}`;
+        tocItem.textContent = heading.textContent;
+        
+        tocItem.addEventListener('click', () => {
+          heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          closeTOC();
+        });
+        
+        tocContent.appendChild(tocItem);
+      });
+    }
+
+    function toggleTOC() {
+      const tocPanel = document.getElementById('toc-panel');
+      const tocOverlay = document.getElementById('toc-overlay');
+      
+      if (tocPanel.classList.contains('active')) {
+        closeTOC();
+      } else {
+        tocPanel.classList.add('active');
+        tocOverlay.classList.add('active');
+      }
+    }
+
+    function closeTOC() {
+      document.getElementById('toc-panel').classList.remove('active');
+      document.getElementById('toc-overlay').classList.remove('active');
+    }
+
+    function togglePomodoro() {
+      const pomodoroPanel = document.getElementById('pomodoro-panel');
+      if (pomodoroPanel.classList.contains('active')) {
+        pomodoroPanel.classList.remove('active');
+      } else {
+        pomodoroPanel.classList.add('active');
+      }
+    }
+
+    function closePomodoroPanel() {
+      document.getElementById('pomodoro-panel').classList.remove('active');
+    }
+
+    function startPomodoro() {
+      pomodoroActive = true;
+      
+      if (pomodoroInterval === null) {
+        pomodoroInterval = setInterval(() => {
+          if (pomodoroSeconds === 0) {
+            if (pomodoroMinutes === 0) {
+              // Completado
+              clearInterval(pomodoroInterval);
+              pomodoroInterval = null;
+              pomodoroActive = false;
+              
+              if (pomodoroMode === 'work') {
+                alert('🍅 ¡Sesión completada! Descanso de 5 minutos.');
+                pomodoroMode = 'break';
+                pomodoroMinutes = 5;
+              } else {
+                alert('✅ ¡Descanso completado! Nueva sesión de trabajo.');
+                pomodoroMode = 'work';
+                pomodoroMinutes = 25;
+              }
+              
+              pomodoroSeconds = 0;
+              updatePomodoroDisplay();
+              return;
+            }
+            pomodoroMinutes--;
+            pomodoroSeconds = 59;
+          } else {
+            pomodoroSeconds--;
+          }
+          updatePomodoroDisplay();
+        }, 1000);
+      }
+      
+      document.getElementById('pomodoro-start').textContent = '⏸️';
+    }
+
+    function pausePomodoro() {
+      if (pomodoroInterval) {
+        clearInterval(pomodoroInterval);
+        pomodoroInterval = null;
+      }
+      document.getElementById('pomodoro-start').textContent = '▶️';
+    }
+
+    function resetPomodoro() {
+      clearInterval(pomodoroInterval);
+      pomodoroInterval = null;
+      pomodoroActive = false;
+      pomodoroMinutes = pomodoroMode === 'work' ? 25 : 5;
+      pomodoroSeconds = 0;
+      updatePomodoroDisplay();
+      document.getElementById('pomodoro-start').textContent = '▶️';
+    }
+
+    function updatePomodoroDisplay() {
+      const display = document.getElementById('pomodoro-display');
+      const minutes = String(pomodoroMinutes).padStart(2, '0');
+      const seconds = String(pomodoroSeconds).padStart(2, '0');
+      display.textContent = `${minutes}:${seconds}`;
+    }
+
+    function smoothAutoScroll() {
+      if (!isReading || isPaused) return;
+      
+      const maxScroll = textContainer.scrollHeight - textContainer.clientHeight;
+      const pixelsPerSecond = 10 + (scrollSpeed - 1) * 7;
+      const pixelsPerFrame = pixelsPerSecond / 60;
+      
+      scrollTargetPosition += pixelsPerFrame;
+      if (scrollTargetPosition > maxScroll) scrollTargetPosition = maxScroll;
+      
+      if (!userScrolling) {
+        const diff = scrollTargetPosition - currentScrollPosition;
+        const easing = 0.15;
+        currentScrollPosition += diff * easing;
+        textContainer.scrollTop = currentScrollPosition;
+      }
+      
+      updateProgress();
+      animationId = requestAnimationFrame(smoothAutoScroll);
+    }
+
+    function syncScrollPositions() {
+      currentScrollPosition = textContainer.scrollTop;
+      scrollTargetPosition = currentScrollPosition;
+    }
+
+    function togglePlayPause() {
+      if (isPaused) {
+        isPaused = false;
+        startTimer();
+        if (pomodoroActive) startPomodoro();
+        smoothAutoScroll();
+      } else {
+        isPaused = true;
+        stopTimer();
+        if (pomodoroActive) pausePomodoro();
+      }
+    }
+
+    function updateProgress() {
+      const maxScroll = textContainer.scrollHeight - textContainer.clientHeight;
+      const progress = maxScroll > 0 ? (textContainer.scrollTop / maxScroll) * 100 : 0;
+      
+      progressFill.style.height = `${progress}%`;
+      progressDisplay.textContent = `${Math.round(progress)}%`;
+    }
+
+    function startTimer() {
+      if (readingStartTime === null) {
+        readingStartTime = Date.now();
+      }
+      
+      if (timerInterval === null) {
+        timerInterval = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - readingStartTime) / 1000);
+          updateTimerDisplay(totalReadingTime + elapsed);
+        }, 1000);
+      }
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      
+      if (readingStartTime !== null) {
+        const elapsed = Math.floor((Date.now() - readingStartTime) / 1000);
+        totalReadingTime += elapsed;
+        readingStartTime = null;
+        updateTimerDisplay(totalReadingTime);
+      }
+    }
+
+    function updateTimerDisplay(time) {
+      const displayTime = time || totalReadingTime;
+      const minutes = Math.floor(displayTime / 60);
+      const seconds = displayTime % 60;
+      timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function showReadingSummary() {
+      const sessionMinutes = Math.floor(totalReadingTime / 60);
+      const sessionSeconds = totalReadingTime % 60;
+      const sessionTimeStr = `${String(sessionMinutes).padStart(2, '0')}:${String(sessionSeconds).padStart(2, '0')}`;
+      
+      const previousTime = currentBookData?.totalReadingTime || 0;
+      const totalAccumulatedTime = previousTime + totalReadingTime;
+      const totalMinutes = Math.floor(totalAccumulatedTime / 60);
+      const totalSeconds = totalAccumulatedTime % 60;
+      const totalTimeStr = `${String(totalMinutes).padStart(2, '0')}:${String(totalSeconds).padStart(2, '0')}`;
+      
+      document.getElementById('summary-session-time').textContent = sessionTimeStr;
+      document.getElementById('summary-total-time').textContent = totalTimeStr;
+      document.getElementById('summary-progress').textContent = progressDisplay.textContent;
+      
+      const estimatedTime = currentBookData?.estimatedTimeRemaining || 0;
+      if (estimatedTime > 0) {
+        document.getElementById('summary-estimated-time').textContent = formatReadingTime(estimatedTime);
+        document.getElementById('summary-estimated-container').style.display = 'block';
+      } else {
+        document.getElementById('summary-estimated-container').style.display = 'none';
+      }
+      
+      document.getElementById('reading-summary-modal').classList.add('active');
+    }
+
+    function goBackToShelf() {
+      if (isReading && totalReadingTime > 10) {
+        showReadingSummary();
+      } else {
+        finishExitToShelf();
+      }
+    }
+
+    function finishExitToShelf() {
+      // Calcular métricas finales
+      if (isReading && currentBookData) {
+        const maxScroll = textContainer.scrollHeight - textContainer.clientHeight;
+        const finalProgress = maxScroll > 0 ? (textContainer.scrollTop / maxScroll) * 100 : 0;
+        const progressAdvanced = finalProgress - sessionStartProgress;
+        
+        if (progressAdvanced > 0.5 && totalReadingTime > 10) {
+          const wordsRead = (progressAdvanced / 100) * sessionTotalWords;
+          const sessionSpeed = calculateReadingSpeed(wordsRead, totalReadingTime);
+          
+          // Promedio ponderado
+          const newSpeed = (currentBookData.readingSpeed * 0.7) + (sessionSpeed * 0.3);
+          const remainingTime = estimateTimeRemaining(sessionTotalWords, finalProgress, newSpeed);
+          
+          updateBook(currentBookId, {
+            progress: finalProgress,
+            totalReadingTime: currentBookData.totalReadingTime + totalReadingTime,
+            readingSpeed: newSpeed,
+            estimatedTimeRemaining: remainingTime
+          });
+        }
+      }
+      
+      // Resetear estados
+      isReading = false;
+      isPaused = true;
+      stopTimer();
+      if (pomodoroInterval) {
+        clearInterval(pomodoroInterval);
+        pomodoroInterval = null;
+      }
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+      }
+      
+      showScreen('bookshelf');
+      renderBookshelf();
+    }
+
+    function toggleDarkMode() {
+      body.classList.toggle('dark-mode');
+      localStorage.setItem('darkMode', body.classList.contains('dark-mode'));
+    }
+
+    function cycleThemeStyle() {
+      if (body.classList.contains('theme-academic')) {
+        body.classList.remove('theme-academic');
+        body.classList.add('theme-modern');
+        localStorage.setItem('themeStyle', 'theme-modern');
+      } else if (body.classList.contains('theme-modern')) {
+        body.classList.remove('theme-modern');
+        localStorage.setItem('themeStyle', 'default');
+      } else {
+        body.classList.add('theme-academic');
+        localStorage.setItem('themeStyle', 'theme-academic');
+      }
+    }
+
+    // Event listeners
+    document.getElementById('save-book-btn').addEventListener('click', () => {
+      const url = document.getElementById('book-url').value;
+      if (!url) {
+        alert('Por favor ingresa una URL');
+        return;
+      }
+      openSaveBookModal(url);
+    });
+
+    document.getElementById('go-to-shelf-btn').addEventListener('click', () => {
+      showScreen('bookshelf');
+    });
+
+    document.getElementById('add-book-btn').addEventListener('click', () => {
+      const url = prompt('URL del archivo Markdown:');
+      if (url) {
+        openSaveBookModal(url);
+      }
+    });
+
+    function openSaveBookModal(url) {
+      document.getElementById('save-book-modal').classList.add('active');
+      document.getElementById('book-title-input').value = '';
+      document.getElementById('book-cover-input').value = '';
+      document.getElementById('cover-preview').style.display = 'none';
+      
+      document.getElementById('confirm-save-btn').onclick = () => {
+        const title = document.getElementById('book-title-input').value;
+        const coverUrl = document.getElementById('book-cover-input').value;
+        
+        if (!title) {
+          alert('Por favor ingresa un título');
+          return;
+        }
+        
+        addBook(url, title, coverUrl);
+        document.getElementById('save-book-modal').classList.remove('active');
+        showScreen('bookshelf');
+      };
+    }
+
+    document.getElementById('cancel-save-btn').addEventListener('click', () => {
+      document.getElementById('save-book-modal').classList.remove('active');
+    });
+
+    document.getElementById('cancel-edit-btn').addEventListener('click', () => {
+      document.getElementById('edit-book-modal').classList.remove('active');
+    });
+
+    document.getElementById('close-summary-btn').addEventListener('click', () => {
+      document.getElementById('reading-summary-modal').classList.remove('active');
+      finishExitToShelf();
+    });
+
+    document.getElementById('book-cover-input').addEventListener('input', (e) => {
+      const preview = document.getElementById('cover-preview');
+      if (e.target.value) {
+        try {
+          new URL(e.target.value);
+          preview.src = e.target.value;
+          preview.style.display = 'block';
+        } catch {
+          preview.style.display = 'none';
+        }
+      } else {
+        preview.style.display = 'none';
+      }
+    });
+
+    document.getElementById('edit-book-cover').addEventListener('input', (e) => {
+      const preview = document.getElementById('edit-cover-preview');
+      if (e.target.value) {
+        try {
+          new URL(e.target.value);
+          preview.src = e.target.value;
+          preview.style.display = 'block';
+        } catch {
+          preview.style.display = 'none';
+        }
+      } else {
+        preview.style.display = 'none';
+      }
+    });
+
+    document.getElementById('back-btn').addEventListener('click', goBackToShelf);
+    document.getElementById('toc-btn').addEventListener('click', toggleTOC);
+    document.getElementById('toc-overlay').addEventListener('click', closeTOC);
+    document.getElementById('pomodoro-btn').addEventListener('click', togglePomodoro);
+    document.getElementById('dark-mode-toggle').addEventListener('click', toggleDarkMode);
+    document.getElementById('theme-cycle').addEventListener('click', cycleThemeStyle);
+
+    document.getElementById('pomodoro-start').addEventListener('click', () => {
+      if (pomodoroActive) {
+        pausePomodoro();
+      } else {
+        startPomodoro();
+      }
+    });
+
+    document.getElementById('pomodoro-reset').addEventListener('click', resetPomodoro);
+
+    // Gestos táctiles
+    textContainer.addEventListener('touchstart', (e) => {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchStartTime = Date.now();
+      initialGestureSpeed = scrollSpeed;
+      initialGestureFontSize = currentFontSize;
+      
+      clearTimeout(longPressTimeout);
+      gestureType = null;
+      
+      if (e.touches.length === 1) {
+        longPressTimeout = setTimeout(() => {
+          gestureType = 'longpress';
+          if (!document.fullscreenElement) {
+            closeTOC();
+            closePomodoroPanel();
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else {
+            document.exitFullscreen().catch(() => {});
+          }
+        }, 700);
+      }
+      
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        initialPinchDistance = Math.sqrt(dx * dx + dy * dy);
+        gestureType = 'pinch-start';
+        
+        const scrollTop = textContainer.scrollTop;
+        const scrollHeight = textContainer.scrollHeight;
+        window.pinchScrollRatio = scrollHeight > 0 ? scrollTop / scrollHeight : 0;
+      }
+      
+      if (e.touches.length === 3) {
+        gestureType = '3finger';
+        toggleDarkMode();
+      }
+    }, { passive: false });
+
+    textContainer.addEventListener('touchmove', (e) => {
+      clearTimeout(longPressTimeout);
+      
+      if (e.touches.length === 1) {
+        const dx = e.touches[0].clientX - touchStartX;
+        const dy = e.touches[0].clientY - touchStartY;
+        
+        if (gestureType === null) {
+          if (Math.abs(dx) > 20 && Math.abs(dx) > Math.abs(dy) * 2) {
+            gestureType = 'horizontal';
+          } else if (Math.abs(dy) > 10) {
+            gestureType = 'vertical-scroll';
+          }
+        }
+        
+        if (gestureType === 'horizontal') {
+          e.preventDefault();
+          const speedDelta = (dx / window.innerWidth) * 50;
+          scrollSpeed = Math.max(1, Math.min(100, Math.round(initialGestureSpeed + speedDelta)));
+          speedIndicator.textContent = `⚡${scrollSpeed}`;
+        }
+      }
+      
+      if (e.touches.length === 2) {
+        const dx = e.touches[0].clientX - e.touches[1].clientX;
+        const dy = e.touches[0].clientY - e.touches[1].clientY;
+        const pinchDist = Math.sqrt(dx * dx + dy * dy);
+        
+        if (gestureType === null || gestureType === 'pinch-start') {
+          gestureType = 'pinch';
+        }
+        
+        const scale = pinchDist / initialPinchDistance;
+        const newFontSize = Math.max(10, Math.min(60, Math.round(initialGestureFontSize * scale)));
+        
+        if (Math.abs(newFontSize - currentFontSize) >= 1) {
+          currentFontSize = newFontSize;
+          textContent.style.fontSize = `${currentFontSize}px`;
+          
+          setTimeout(() => {
+            if (window.pinchScrollRatio !== undefined) {
+              const newScrollHeight = textContainer.scrollHeight;
+              const targetScroll = window.pinchScrollRatio * newScrollHeight;
+              textContainer.scrollTop = targetScroll;
+              currentScrollPosition = targetScroll;
+              scrollTargetPosition = targetScroll;
+            }
+          }, 0);
+        }
+      }
+    }, { passive: false });
+
+    textContainer.addEventListener('touchend', (e) => {
+      clearTimeout(longPressTimeout);
+      
+      if (gestureType === 'pinch') {
+        delete window.pinchScrollRatio;
+      }
+      
+      if (e.touches.length === 0 && 
+          gestureType !== 'horizontal' && 
+          gestureType !== 'vertical-scroll' &&
+          gestureType !== 'pinch' && 
+          gestureType !== 'longpress' && 
+          gestureType !== '3finger') {
+        
+        const tapDuration = Date.now() - touchStartTime;
+        
+        if (tapDuration < 250) {
+          const timeSinceLastTap = Date.now() - lastTapTime;
+          
+          if (timeSinceLastTap < 400) {
+            togglePlayPause();
+            lastTapTime = 0;
+          } else {
+            lastTapTime = Date.now();
+          }
+        }
+      }
+      
+      gestureType = null;
+    }, { passive: false });
+
+    // Scroll manual
+    textContainer.addEventListener('scroll', () => {
+      const currentScrollTop = textContainer.scrollTop;
+      const scrollDiff = Math.abs(currentScrollTop - lastScrollTop);
+      
+      if (isReading && !isPaused && scrollDiff > 5) {
+        if (currentScrollTop < lastScrollTop || scrollDiff > 50) {
+          userScrolling = true;
+          currentScrollPosition = currentScrollTop;
+          scrollTargetPosition = currentScrollTop;
+        }
+        
+        clearTimeout(userScrollTimeout);
+        
+        userScrollTimeout = setTimeout(() => {
+          userScrolling = false;
+          currentScrollPosition = textContainer.scrollTop;
+          scrollTargetPosition = currentScrollPosition;
+        }, 300);
+      }
+      
+      lastScrollTop = currentScrollTop;
+      updateProgress();
+      showHeader();
+    }, { passive: true });
+
+    textContainer.addEventListener('wheel', () => {
+      if (isReading && !isPaused) {
+        userScrolling = true;
+        currentScrollPosition = textContainer.scrollTop;
+        scrollTargetPosition = currentScrollPosition;
+        
+        clearTimeout(userScrollTimeout);
+        userScrollTimeout = setTimeout(() => {
+          userScrolling = false;
+        }, 300);
+      }
+    }, { passive: true });
+
+    // Auto-fade del header
+    let headerFadeTimeout = null;
+
+    function showHeader() {
+      readingHeader.classList.remove('fade');
+      clearTimeout(headerFadeTimeout);
+      
+      headerFadeTimeout = setTimeout(() => {
+        readingHeader.classList.add('fade');
+      }, 3000);
+    }
+
+    readingHeader.addEventListener('mouseenter', () => {
+      clearTimeout(headerFadeTimeout);
+      readingHeader.classList.remove('fade');
+    });
+
+    readingHeader.addEventListener('mouseleave', () => {
+      headerFadeTimeout = setTimeout(() => {
+        readingHeader.classList.add('fade');
+      }, 3000);
+    });
+
+    // Inicialización
+    (function init() {
+      loadBooks();
+      const savedDarkMode = localStorage.getItem('darkMode') === 'true';
+      if (savedDarkMode) body.classList.add('dark-mode');
+      
+      const savedThemeStyle = localStorage.getItem('themeStyle');
+      if (savedThemeStyle && savedThemeStyle !== 'default') {
+        body.classList.add(savedThemeStyle);
+      }
+      
+      if (books.length > 0) {
+        showScreen('bookshelf');
+        renderBookshelf();
+      } else {
+        showScreen('entry');
+      }
+      
+      updatePomodoroDisplay();
+    })();
+  </script>
+</body>
+</html>
+
